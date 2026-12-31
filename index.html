@@ -325,3 +325,21 @@ setInterval(async()=>{if(!/checkout|success/.test(location.hash)&&await sync()){
 </script>
 </body>
 </html>
+
+<style>
+#menu{right:auto;width:min(300px,82vw);height:calc(100vh - 80px);overflow-y:auto;border-right:1px solid var(--line);clip-path:none;transform:translateX(-100%);transition:transform .35s ease,visibility .35s,opacity .35s}
+#menu.open{clip-path:none;transform:none}
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Poppins:wght@300;400;500&display=swap">
+<style>
+:root{--serif:'Playfair Display',Georgia,serif}
+body,button,input,select,textarea,.btn,.badge{font-family:Poppins,system-ui,sans-serif!important}
+h1,h2,h3{font-family:var(--serif)!important}
+.card{width:100%;max-width:240px;justify-self:center}
+.card .arch{aspect-ratio:1/1!important;border-radius:0!important;height:auto!important}
+.card h3{font-size:1rem}
+.card .price{font-size:.9rem}
+.card .btn{padding:7px;font-size:.82rem}
+@media(max-width:600px){.card{max-width:88%}}
+</style>
