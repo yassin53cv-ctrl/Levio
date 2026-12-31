@@ -154,6 +154,45 @@ body.done>header,body.done footer{display:none}
 </div><p class="wrap" style="margin-top:28px"><small>© 2027 LÉVIO. Developed by <a style="display:inline;text-decoration:underline" href="https://wetw.vercel.app/" target="_blank" rel="noopener">Yassin</a></small></p></footer>
 <div id="toast" role="status"></div>
 <script>
+/* ===== Pushover: new order alert + customer WhatsApp link ===== */
+const AR_N=(()=>{const nk=w=>String(w).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه"),raw={"محمد":"Mohamed","احمد":"Ahmed","محمود":"Mahmoud","مصطفى":"Mostafa","علي":"Ali","عمر":"Omar","عمرو":"Amr","خالد":"Khaled","ياسر":"Yasser","حسن":"Hassan","حسين":"Hussein","ابراهيم":"Ibrahim","اسماعيل":"Ismail","يوسف":"Youssef","كريم":"Karim","طارق":"Tarek","هاني":"Hany","هشام":"Hesham","سامي":"Sami","سمير":"Samir","ماجد":"Maged","وليد":"Walid","ايمن":"Ayman","سعيد":"Said","نادر":"Nader","رامي":"Ramy","باسم":"Bassem","شريف":"Sherif","تامر":"Tamer","اسلام":"Islam","زياد":"Ziad","ادم":"Adam","مروان":"Marwan","هيثم":"Haitham","فادي":"Fady","مينا":"Mina","بيتر":"Peter","مايكل":"Michael","جورج":"George","ايهاب":"Ehab","اسامه":"Osama","حازم":"Hazem","صلاح":"Salah","سيف":"Seif","ياسين":"Yassin","عبدالله":"Abdullah","عبدالرحمن":"Abdelrahman","عبدالعزيز":"Abdelaziz","عبدالكريم":"Abdelkarim","عبدالمنعم":"Abdelmoneim","عبدالحميد":"Abdelhamid","عبدالفتاح":"Abdelfattah","عبدالناصر":"Abdelnasser","فاطمه":"Fatma","مريم":"Mariam","ساره":"Sara","نور":"Nour","منى":"Mona","هدى":"Hoda","دينا":"Dina","ياسمين":"Yasmin","نهى":"Noha","سلمى":"Salma","ريم":"Reem","رنا":"Rana","هبه":"Heba","ايه":"Aya","ايمان":"Eman","امل":"Amal","عائشه":"Aisha","خديجه":"Khadija","زينب":"Zeinab","شيماء":"Shaimaa","ناديه":"Nadia","لمياء":"Lamia","ميرنا":"Mirna","جميله":"Gamila","حنان":"Hanan","سمر":"Samar","دعاء":"Doaa","رحمه":"Rahma","ندى":"Nada","روان":"Rawan","جنى":"Jana","لينا":"Lina","ليلى":"Laila","ملك":"Malak","بسمه":"Basma","اميره":"Amira","هند":"Hind","سلوى":"Salwa","نجلاء":"Naglaa","ريهام":"Reham","رشا":"Rasha","عبير":"Abeer","الله":"Allah"},m={};for(const k in raw)m[nk(k)]=raw[k];return{nk,m}})();
+const AR_C={"ا":"a","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ء":"","ئ":"","ؤ":"o","گ":"g","پ":"p","چ":"ch","ڤ":"v"};
+function trWord(w){let k=AR_N.nk(w);if(AR_N.m[k])return AR_N.m[k];
+ if(k.length>3&&k.startsWith("عبد")&&AR_N.m[k.slice(3)]===undefined){const r=k.slice(3).replace(/^ال/,"");if(r.length>1)return"Abdel"+trWord(r).toLowerCase()}
+ if(k.length>3&&k.startsWith("ال")){return"El"+trWord(k.slice(2)).toLowerCase()}
+ let o="",pc=false;const cs=[...k];
+ cs.forEach((c,i)=>{const first=i==0,last=i==cs.length-1;
+  if(c=="و"){if(first){o+="w";pc=false}else if(pc){o+="o";pc=false}else{o+="w";pc=false}}
+  else if(c=="ي"){if(first){o+="y";pc=false}else if(pc){o+=last?"y":"i";pc=false}else{o+="y";pc=false}}
+  else if(c=="ا"){o+=pc||first?"a":"a";pc=false}
+  else if(c=="ه"&&last&&i>0){o+="a";pc=false}
+  else if(c=="ع"){o+="a";pc=false}
+  else if(c in AR_C){const t=AR_C[c];if(t){if(pc&&!first)o+="a";o+=t;pc=true}}
+  else{o+=c;pc=/[a-z]/i.test(c)&&!/[aeiou]/i.test(c)}});
+ return o.charAt(0).toUpperCase()+o.slice(1)}
+function nameEn(n){n=String(n||"").trim().replace(/عبد\s+(?=\S)/g,"عبد");if(!n)return"";
+ return n.split(/\s+/).map(w=>/[\u0600-\u06FF]/.test(w)?trWord(w):w).join(" ").replace(/\s+/g," ").trim()}
+const PUSHOVER={token:'abdz178d3h7m9f5hu4fziinkh6x831',user:'upxtn4zbvs28qawykezh1fycb1qfzy'};
+function notifyPushover(o){
+ try{
+  let digits=o.phone.replace(/\D/g,'');
+  if(/^01[0125]\d{8}$/.test(digits))digits='2'+digits;
+  const reply=`Hi ${nameEn(o.name)||'there'},\n\nThank you for shopping with LÉVIO! We've successfully received your order, and it's currently being reviewed. We'll update you once your order is confirmed.\n\nThank you for choosing LÉVIO!`;
+  const wa=`https://wa.me/${digits}?text=${encodeURIComponent(reply)}`;
+  const h=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const msg=h(['🔔 NEW ORDER RECEIVED!','You have received a new order at LÉVIO.','',
+   `📦 Order ID: #${o.id}`,`👤 Customer: ${o.name.slice(0,60)}`,`📞 Phone: ${o.phone}`,
+   `🧴 Items: ${o.items.map(i=>`${i.name} ${i.size} × ${i.q}`).join(', ').slice(0,200)}`,
+   `🛒 Order Total: ${o.total} EGP`,`💳 Payment Method: ${o.pay}`].join('\n'));
+  const link=wa.length<=500?wa:`https://wa.me/${digits}`;
+  const ship=`Shipment Arriving Soon\n\nHey ${o.name}!\n\nOur delivery associate (+201022950178) is on the way with your delivery.\n\nPlease make sure you have EGP ${Number(o.total).toFixed(2)} on hand or pay via QR code.`;
+  let shipLink=`https://wa.me/${digits}?text=${encodeURIComponent(ship)}`;
+  if(shipLink.length>500)shipLink=`https://wa.me/${digits}`;
+  fetch('https://api.pushover.net/1/messages.json',{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({
+   token:PUSHOVER.token,user:PUSHOVER.user,title:`🛒 New LÉVIO Order #${o.id}`,priority:'1',sound:'cashregister',html:'1',
+   message:`${msg}\n\n<a href="${link}">💬 Open WhatsApp with customer</a>`,url:shipLink,url_title:'Open WhatsApp Customer (Shipping)'})}).catch(e=>console.warn('Pushover failed:',e));
+ }catch(e){console.warn('Pushover error:',e)}
+}
 /* ===== EDIT HERE ===== */
 const CONFIG={
  whatsapp:'',   // e.g. '2010XXXXXXXX' to receive orders
@@ -280,6 +319,7 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,el=f
  lastOrder={id,total,pay,name:v('name'),text,sub:sub(),ship:ship(),phone:v('phone'),address:`${v('address')}, ${v('city')}`,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
  items:cart.map(i=>{const p=find(i.id);return{name:p.name,size:p.sizes[i.s][0],q:i.q,total:unit(p,i.s)*i.q,img:p.images[0]}})};f.dataset.busy=1;
  try{const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'order',order:{id,name:v('name'),phone:v('phone'),email:v('email'),address:lastOrder.address,pay,notes:v('notes'),items:cart}})});if(!r.ok)throw Error((await r.json()).error||'Order not sent')}catch(x){delete f.dataset.busy;toast(x.message);return}
+ notifyPushover(lastOrder);
  pending=null;save('levio_orders',[...load('levio_orders'),lastOrder]);
  cart=[];draft={};update();location.hash='#/success';
 });
