@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LÉVIO Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Jost:wght@300;400;500&display=swap">
+<style>*{box-sizing:border-box}body{margin:0;font:400 15px Jost,sans-serif;background:#fff;color:#000}h1,h2,b.s,.logo{font-family:'Cormorant Garamond',serif}h1{font-size:44px;margin:0 0 16px}
+nav{position:fixed;inset:0 auto 0 0;width:220px;border-right:1px solid #e3e3e3;padding:24px 16px}.logo{font-size:40px;display:block;text-align:center;margin-bottom:24px}
+button,input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#000}button{cursor:pointer}.k{background:#000;color:#fff;border-color:#000}nav button{display:block;width:100%;text-align:left;border:0;margin:4px 0}
+main{margin-left:220px;padding:32px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.c{border:1px solid #e3e3e3;border-radius:10px;padding:18px;margin-bottom:14px;overflow:auto}b.s{display:block;font-size:36px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #eee;font-weight:400}th{background:#f2f2f2}td img{width:52px;height:52px;object-fit:cover}
+form{display:grid;gap:10px;max-width:520px}dialog{border:1px solid #000;border-radius:10px;width:min(560px,94vw)}.bar{height:5px;background:#000;margin:4px 0 14px}
+@media(max-width:760px){nav{position:static;width:auto;display:flex;flex-wrap:wrap;border:0}nav button{width:auto}.logo{width:100%}main{margin:0;padding:16px}}</style>
+<nav hidden><span class="logo">LÉVIO</span></nav><main><form id="login"><h1>LÉVIO Admin</h1><input type="password" placeholder="Admin password" required><button class="k">Sign in</button></form></main><dialog></dialog><div id="msg" role="status" style="position:fixed;bottom:12px;right:12px;background:#000;color:#fff;padding:8px 14px" hidden></div>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),S=['Pending','Confirmed','Processing','Shipped','Delivered','Cancelled'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),money=n=>'EGP '+Number(n).toLocaleString('en-US');
+let key=sessionStorage.k||'',D,view='Dashboard',q='',st='',busy=0;
+function say(t){const m=$('#msg');m.textContent=t;m.hidden=!t}
+async function api(body){const r=await fetch('/api/db',{method:body?'POST':'GET',headers:{Authorization:key,'Content-Type':'application/json'},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function act(body){if(busy)return;busy=1;say('Saving…');try{const j=await api(body);if(body)D=j;say('');dlg.close();draw()}catch(e){alert(e.message);say('')}busy=0}
+async function load(){try{D=await api();sessionStorage.k=key;say('');if($('nav').hidden){$('nav').hidden=false;$('nav').innerHTML+=['Dashboard','Products','Orders','Customers','Settings'].map(v=>`<button data-v="${v}">${v}</button>`).join('')+'<button data-v="out">Sign out</button>'}draw()}catch(e){say(e.message)}}
+const table=(h,r)=>r.length?`<div class="c"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')}</table></div>`:'<p class="c">Nothing here yet.</p>';
+const has=(...a)=>a.join(' ').toLowerCase().includes(q.toLowerCase());
+const orders=l=>table(['Order','Customer','Date','Total','Status'],l.map(o=>`<tr><td><button data-o="${esc(o.id)}">${esc(o.id)}</button></td><td>${esc(o.name)}</td><td>${new Date(o.date).toLocaleDateString('en-GB')}</td><td>${money(o.total)}</td><td>${o.status}</td></tr>`));
+function customers(){const m={};D.orders.forEach(o=>{const k=o.phone.replace(/\D/g,'').slice(-10),c=m[k]||={...o,orders:[],spent:0};c.orders.push(o.id);if(o.status!=='Cancelled')c.spent+=o.total});return Object.values(m)}
+function list(){const O=[...D.orders].reverse();
+ if(view==='Products')return table(['','Name','Category','Price','Stock',''],D.products.filter(p=>has(p.name,p.category)).map(p=>`<tr><td><img src="${esc(p.images[0])}" alt=""></td><td>${esc(p.name)}</td><td>${p.category}</td><td>${money(p.salePrice||p.price)}</td><td>${p.stock}${p.available?'':' (hidden from sale)'}</td><td><button data-e="${esc(p.id)}">Edit</button> <button data-d="${esc(p.id)}">Delete</button></td></tr>`));
+ if(view==='Orders')return orders(O.filter(o=>(!st||o.status===st)&&has(o.id,o.name,o.phone)));
+ return table(['Name','Contact','Orders','Spent'],customers().filter(c=>has(c.name,c.phone,c.email)).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}<br>${esc(c.email)}</td><td>${c.orders.map(i=>`<button data-o="${esc(i)}">${esc(i)}</button>`).join(' ')}</td><td>${money(c.spent)}</td></tr>`))}
+function draw(){let h=`<h1>${view}</h1>`;
+ if(view==='Dashboard'){const ok=D.orders.filter(o=>o.status!=='Cancelled'),sold={},month={};ok.forEach(o=>{const m=o.date.slice(0,7);month[m]=(month[m]||0)+o.total;o.items.forEach(i=>sold[i.name]=(sold[i.name]||0)+i.q)});
+  const bars=(o,f,l)=>{const max=Math.max(...l.map(x=>x[1]));return l.map(([n,v])=>`${esc(n)}: ${f(v)}<div class="bar" style="width:${v/max*100}%"></div>`).join('')||'No sales yet.'};
+  h+=`<div class="g">${[['Total orders',D.orders.length],['Total revenue',money(ok.reduce((t,o)=>t+o.total,0))],['Total products',D.products.length],['Total customers',customers().length]].map(([a,b])=>`<div class="c">${a}<b class="s">${b}</b></div>`).join('')}</div><div class="g"><div class="c"><h2>Sales overview</h2>${bars(0,money,Object.entries(month).sort().slice(-6))}</div><div class="c"><h2>Best-selling products</h2>${bars(0,v=>v+' sold',Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,5))}</div></div><h2>Recent orders</h2>${orders(D.orders.slice(-5).reverse())}`}
+ else if(view==='Settings')h+=`<form id="set">Shipping fee<input name="shipping" type="number" min="0" value="${D.settings.shipping}">Free shipping from<input name="freeOver" type="number" min="0" value="${D.settings.freeOver}"><button class="k">Save settings</button></form>`;
+ else h+=`<p><input id="q" placeholder="Search" value="${esc(q)}"> ${view==='Orders'?`<select id="st"><option value="">All statuses</option>${S.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}</select>`:''} ${view==='Products'?'<button class="k" data-e="">Add product</button>':''}</p><div id="l">${list()}</div>`;
+ main.innerHTML=h}
+function edit(id){const p=D.products.find(p=>p.id===id)||{id:'p-'+Date.now(),name:'',category:'perfume',price:'',salePrice:'',extra50:300,stock:0,available:true,images:[],description:'',notes:['','',''],badge:'',best:0};
+ const inp=(n,l,t='number')=>`<label>${l}<br><input name="${n}" type="${t}" min="0" value="${esc(p[n])}" ${n==='name'||n==='price'||n==='stock'?'required':''}></label>`;
+ dlg.innerHTML=`<form id="prod"><h2>${id?'Edit':'Add'} product</h2>${inp('name','Name','text')}<label>Category <select name="category"><option value="perfume">Perfumes</option><option value="musk" ${p.category==='musk'?'selected':''}>Musk</option></select></label><textarea name="description" placeholder="Description">${esc(p.description)}</textarea>${inp('price','Price (30 ml)')}${inp('salePrice','Sale price (optional)')}${inp('extra50','Extra for 50 ml')}${inp('stock','Stock')}<label><input type="checkbox" name="available" ${p.available?'checked':''}> Available</label><label>Image URLs, one per line<br><textarea name="images" rows="3" style="width:100%">${esc(p.images.join('\n'))}</textarea></label><input type="file" accept="image/*" multiple><button class="k">Save product</button><button type="button" data-x>Cancel</button></form>`;
+ dlg.p=p;dlg.old=p.stock;dlg.showModal()}
+onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.v==='out'){sessionStorage.clear();location.reload()}else if(d.v){view=d.v;q='';draw()}
+ if('e'in d)edit(d.e);if('x'in d)dlg.close();if(d.d&&confirm('Delete this product?'))act({action:'delete',id:d.d});
+ if(d.o){const o=D.orders.find(o=>o.id===d.o);dlg.innerHTML=`<h2>${esc(o.id)}</h2><p>${[o.name,o.phone,o.email,o.address,o.pay,o.notes].map(esc).join('<br>')}</p>${o.items.map(i=>`<p>${esc(i.name)}, ${i.size} × ${i.q}: ${money(i.total)}</p>`).join('')}<p><b>Total ${money(o.total)}</b></p><select data-id="${esc(o.id)}">${S.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select> <button data-x>Close</button>`;dlg.showModal()}};
+oninput=e=>{if(e.target.id==='q'){q=e.target.value;$('#l').innerHTML=list()}};
+onchange=async e=>{const t=e.target;if(t.id==='st'){st=t.value;draw()}if(t.dataset.id)act({action:'status',id:t.dataset.id,status:t.value});
+ if(t.type==='file'){const area=dlg.querySelector('[name=images]');try{for(const f of t.files){say('Uploading…');const im=await createImageBitmap(f),k=Math.min(1,1400/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);const r=await api({action:'image',image:cv.toDataURL('image/jpeg',.85).split(',')[1]});area.value=(area.value+'\n'+r.url).trim()}say('')}catch(x){say(x.message)}}};
+onsubmit=e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+ if(f.id==='login'){key=f.querySelector('input').value;load()}
+ if(f.id==='set')act({action:'settings',...v});
+ if(f.id==='prod'){const images=v.images.split('\n').map(s=>s.trim()).filter(Boolean);if(!images.length)return alert('Add at least one image');act({action:'save',oldStock:dlg.old,product:{...dlg.p,...v,images,price:+v.price,salePrice:+v.salePrice||null,extra50:+v.extra50,stock:+v.stock,available:!!v.available}})}};
+if(key)load();setInterval(()=>{if(D&&!dlg.open&&!busy&&!/INPUT|SELECT/.test(document.activeElement.tagName))load()},30000);
+</script></html>

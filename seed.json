@@ -1,0 +1,214 @@
+{
+ "products": [
+  {
+   "id": "levio-01",
+   "name": "ALVÉRO",
+   "category": "perfume",
+   "price": 950,
+   "salePrice": null,
+   "images": [
+    "/levio-01.jpg"
+   ],
+   "notes": [
+    "Black pepper, cinnamon",
+    "Amber",
+    "Vanilla, oud"
+   ],
+   "description": "Inspired by Stronger With You. A warm, sweet and spicy scent that opens with a lively touch of pepper and cinnamon, then settles into glowing amber, creamy vanilla and deep oud. Made for cool evenings, nights out and anyone who likes to be remembered. LÉVIO is an independent brand, not affiliated with Armani.",
+   "badge": "New",
+   "best": 1,
+   "extra50": 300,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "noir-ambre",
+   "name": "Noir Ambré",
+   "category": "perfume",
+   "price": 1450,
+   "salePrice": 1190,
+   "images": [
+    "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Bergamot, pink pepper",
+    "Rose, saffron",
+    "Amber, oud, vanilla"
+   ],
+   "description": "A warm evening scent with a deep amber trail.",
+   "badge": "Sale",
+   "best": 1,
+   "extra50": 300,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "velour-rose",
+   "name": "Velour Rose",
+   "category": "perfume",
+   "price": 1350,
+   "salePrice": null,
+   "images": [
+    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Lychee, pear",
+    "Damask rose, peony",
+    "White musk, cedar"
+   ],
+   "description": "Soft rose over clean woods, easy to wear all day.",
+   "badge": "New",
+   "best": 1,
+   "extra50": 300,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "cedre-blanc",
+   "name": "Cèdre Blanc",
+   "category": "perfume",
+   "price": 1250,
+   "salePrice": null,
+   "images": [
+    "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1563170351-be82bc888aa4?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Lemon, cardamom",
+    "Iris, violet leaf",
+    "Cedar, vetiver"
+   ],
+   "description": "Crisp, dry and quietly confident.",
+   "badge": "",
+   "best": 0,
+   "extra50": 300,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "santal-dore",
+   "name": "Santal Doré",
+   "category": "perfume",
+   "price": 1600,
+   "salePrice": 1420,
+   "images": [
+    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Mandarin",
+    "Jasmine, cinnamon",
+    "Sandalwood, tonka"
+   ],
+   "description": "Creamy sandalwood with a golden sweetness.",
+   "badge": "Sale",
+   "best": 1,
+   "extra50": 300,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "musk-tahara",
+   "name": "White Musk Tahara",
+   "category": "musk",
+   "price": 320,
+   "salePrice": null,
+   "images": [
+    "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Aldehydes",
+    "Lily of the valley",
+    "White musk"
+   ],
+   "description": "A clean, skin-close musk oil.",
+   "badge": "",
+   "best": 1,
+   "extra50": 150,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "rose-musk",
+   "name": "Rose Musk",
+   "category": "musk",
+   "price": 350,
+   "salePrice": 290,
+   "images": [
+    "https://images.unsplash.com/photo-1563170351-be82bc888aa4?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Red berries",
+    "Rose",
+    "Musk, amber"
+   ],
+   "description": "Powdery rose in an alcohol-free oil.",
+   "badge": "Sale",
+   "best": 0,
+   "extra50": 150,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "vanilla-musk",
+   "name": "Vanilla Musk",
+   "category": "musk",
+   "price": 340,
+   "salePrice": null,
+   "images": [
+    "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Caramel",
+    "Vanilla orchid",
+    "Soft musk"
+   ],
+   "description": "Sweet and comforting without being heavy.",
+   "badge": "",
+   "best": 0,
+   "extra50": 150,
+   "stock": 10,
+   "available": true
+  },
+  {
+   "id": "black-musk",
+   "name": "Black Musk",
+   "category": "musk",
+   "price": 380,
+   "salePrice": null,
+   "images": [
+    "https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=900&q=75",
+    "https://images.unsplash.com/photo-1563170351-be82bc888aa4?auto=format&fit=crop&w=900&q=75"
+   ],
+   "notes": [
+    "Black pepper",
+    "Patchouli",
+    "Dark musk, leather"
+   ],
+   "description": "A richer musk for cooler nights.",
+   "badge": "",
+   "best": 0,
+   "extra50": 150,
+   "stock": 0,
+   "available": true
+  }
+ ],
+ "orders": [],
+ "settings": {
+  "shipping": 70,
+  "freeOver": 3000
+ }
+}
