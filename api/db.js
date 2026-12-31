@@ -12,9 +12,9 @@ async function run(req){
  const d=await bin();if(req.method==='GET')return d;
  if(b.action==='order'){const o=b.order;if(d.orders.some(x=>x.id===o.id))return{ok:1};
   if(!o.items?.length||!o.name||!o.phone)throw Error('Incomplete order');
-  const items=o.items.map(i=>{const p=d.products.find(p=>p.id===i.id),q=Math.floor(i.q);if(!p||!p.available||!(q>0)||p.stock<q)throw Error((p?p.name:'A product')+' is out of stock');p.stock-=q;return{id:p.id,name:p.name,size:i.s?'50 ml':'30 ml',q,total:((p.salePrice||p.price)+(i.s?p.extra50:0))*q}});
+  const items=o.items.map(i=>{const p=d.products.find(p=>p.id===i.id),q=Math.floor(i.q);if(!p||!p.available||!(q>0)||p.stock<q)throw Error((p?p.name:'A product')+' is out of stock');p.stock-=q;return{id:p.id,name:p.name,size:(p.category==='musk'?['6 ml','12 ml']:['30 ml','50 ml'])[i.s?1:0],q,total:((p.salePrice||p.price)+(i.s?p.extra50:0))*q}});
   const sub=items.reduce((t,i)=>t+i.total,0),s=d.settings;
-  d.orders.push(clean({id:String(o.id),name:o.name,phone:o.phone,email:o.email,address:o.address,pay:o.pay,notes:o.notes,items,total:sub+(sub>=s.freeOver?0:s.shipping),status:'Pending',date:new Date().toISOString()}))}
+  d.orders.push(clean({id:String(o.id),name:o.name,phone:o.phone,email:o.email,address:o.address,pay:'Cash on Delivery',notes:o.notes,items,total:sub+(sub>=s.freeOver?0:s.shipping),status:'Pending',date:new Date().toISOString()}))}
  if(b.action==='save'){const p=clean(b.product),n=d.products.findIndex(x=>x.id===p.id);
   if(n>-1&&d.products[n].stock!==b.oldStock)throw Error('Stock changed while you were editing. Reopen the product.');
   n>-1?d.products[n]=p:d.products.push(p)}
