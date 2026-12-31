@@ -130,6 +130,7 @@ body.done>header,body.done footer{display:none}
 @keyframes vcPulse{0%{box-shadow:0 0 0 0 rgba(0,0,0,.35)}100%{box-shadow:0 0 0 10px rgba(0,0,0,0)}}
 .vc,.vc *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}.vc h1{font-weight:800;letter-spacing:-.03em}.vc h2{font-weight:800}
 </style>
+<style>.card .arch,.card .arch img{border-radius:0}</style>
 </head>
 <body>
 <header>
@@ -312,10 +313,14 @@ $('#social').innerHTML=Object.entries(CONFIG.social).map(([n,u])=>`<a href="${u}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.f){t.dataset.f=1;t.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#f2f2f2"/><rect x="128" y="110" width="44" height="40" fill="#000"/><rect x="95" y="150" width="110" height="160" fill="#fff"/><text x="150" y="238" font-family="serif" font-size="22" text-anchor="middle">LÉVIO</text></svg>')}},true);
 addEventListener('hashchange',()=>render());
 let seen='',pending;
-async function sync(){try{const r=await fetch('/api/db');if(!r.ok)return;const d=await r.json(),t=JSON.stringify(d);if(t===seen)return;seen=t;Object.assign(CONFIG,d.settings);
+function apply(d){Object.assign(CONFIG,d.settings);
  PRODUCTS.splice(0,PRODUCTS.length,...d.products.map(p=>({...p,inStock:p.available&&p.stock>0,sizes:[['30 ml',0],['50 ml',p.extra50]]})));
- cart=load('levio_cart').filter(i=>find(i.id)&&find(i.id).sizes[i.s]&&i.q>0);return true}catch{}}
-sync().finally(()=>{update();render()});
+ cart=load('levio_cart').filter(i=>find(i.id)&&find(i.id).sizes[i.s]&&i.q>0)}
+async function sync(){try{const r=await fetch('/api/db');if(!r.ok)return;const d=await r.json(),t=JSON.stringify(d);if(t===seen)return;seen=t;apply(d);try{localStorage.setItem('levio_db',t)}catch{}return true}catch{}}
+try{const t=localStorage.getItem('levio_db');if(t){apply(JSON.parse(t));seen=t}}catch{}
+const count=()=>$('#count').textContent=cart.reduce((t,i)=>t+i.q,0);
+count();render();
+sync().then(changed=>{if(changed){count();render(false)}});
 setInterval(async()=>{if(!/checkout|success/.test(location.hash)&&await sync()){update();render(false)}},60000);
 </script>
 </body>
