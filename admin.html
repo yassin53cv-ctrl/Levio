@@ -109,3 +109,67 @@ onsubmit=e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormDa
  if(f.id==='prod'){const images=v.images.split('\n').map(s=>s.trim()).filter(Boolean);if(!images.length)return alert('Add at least one image');act({action:'save',oldStock:dlg.old,product:{...dlg.p,...v,images,price:+v.price,salePrice:+v.salePrice||null,extra50:+v.extra50,stock:+v.stock,available:!!v.available}})}};
 if(key)load();setInterval(()=>{if(D&&!dlg.open&&!busy&&!/INPUT|SELECT/.test(document.activeElement.tagName))load()},30000);
 </script></html>
+
+<!-- VESTRA features add-on -->
+<style>
+.xok{position:fixed;inset:0;z-index:999;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(8,8,8,.93);color:#fff;text-align:center;transition:opacity .4s}
+.xok.out{opacity:0}
+.xok svg{width:110px;fill:none;stroke:#c9a45c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:xpop .6s cubic-bezier(.2,1.6,.4,1)}
+.xok circle,.xok path{stroke-dasharray:230;stroke-dashoffset:230;animation:xdraw .8s .2s forwards}
+.xok path{stroke-dasharray:50;stroke-dashoffset:50;animation-delay:.8s}
+.xok b{font-size:26px;animation:xup .5s 1s both}
+.xok i{width:180px;height:3px;background:#c9a45c;transform-origin:left;animation:xbar 2.2s both}
+@keyframes xpop{from{transform:scale(.4)}}@keyframes xdraw{to{stroke-dashoffset:0}}@keyframes xup{from{opacity:0;transform:translateY(12px)}}@keyframes xbar{from{transform:scaleX(0)}}
+.xbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.xsel{margin-inline-end:8px}
+</style>
+<script>
+(()=>{
+const sel=new Set();
+function chime(){try{const c=new AudioContext();[523,659,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.5)})}catch{}}
+const baseLoad=load;
+load=async function(){const manual=!!$('#login');await baseLoad();if(!manual||$('#login')||!D)return;
+ const o=document.createElement('div');o.className='xok';o.setAttribute('role','status');
+ o.innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 22-24"/></svg><b>Welcome back</b><i></i>';
+ document.body.append(o);setTimeout(chime,900);setTimeout(()=>o.classList.add('out'),2300);setTimeout(()=>o.remove(),2700)};
+
+function csv(){const rows=[['Order','Name','Phone','Date','Total','Status'],...D.orders.map(o=>[o.id,o.name,o.phone,o.date,o.total,o.status])];
+ const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv'}));a.download='levio-orders.csv';a.click()}
+
+async function bulk(status){const ids=[...sel];if(!ids.length)return alert('Select orders first');
+ if(!confirm(`Set ${ids.length} orders to ${status}?`))return;
+ sel.clear();for(const id of ids){while(busy)await new Promise(r=>setTimeout(r,100));await act({action:'status',id,status})}}
+
+function enhance(){if(!D)return;
+ if(view==='Orders'){const l=$('#l');if(!l)return;
+  if(!$('.xbar')){const b=document.createElement('div');b.className='xbar';
+   b.innerHTML=`<button type="button" data-x="all">Select all</button><select data-x="bulk"><option value="">Change selected to…</option>${S.map(s=>`<option>${s}</option>`).join('')}</select><button type="button" data-x="csv">Export CSV</button>`;l.before(b)}
+  l.querySelectorAll('button[data-o]').forEach(b=>{if(b.previousElementSibling)return;const c=document.createElement('input');c.type='checkbox';c.className='xsel';c.value=b.dataset.o;c.checked=sel.has(c.value);b.before(c)})}
+ else sel.clear()}
+new MutationObserver(enhance).observe(main,{childList:true,subtree:true});
+
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.classList.contains('xsel'))t.checked?sel.add(t.value):sel.delete(t.value);
+ if(t.dataset.x==='bulk'&&t.value){const v=t.value;t.value='';bulk(v)}});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.x==='csv')csv();
+ if(t.dataset.x==='all'){const c=[...main.querySelectorAll('.xsel')],on=c.some(x=>!x.checked);c.forEach(x=>{x.checked=on;on?sel.add(x.value):sel.delete(x.value)})}
+ if(t.dataset.o)setTimeout(()=>{const o=D.orders.find(o=>o.id===t.dataset.o);if(!o||dlg.querySelector('.xwa'))return;
+  const a=document.createElement('a');a.className='xwa';a.target='_blank';a.rel='noopener';a.textContent='Message on WhatsApp';
+  a.href='https://wa.me/20'+String(o.phone).replace(/\D/g,'').slice(-10)+'?text='+encodeURIComponent(`Hello ${o.name}, your LÉVIO order ${o.id} is now: ${o.status}. Total: ${money(o.total)}`);
+  dlg.append(a)})});
+enhance();
+})();
+</script>
+<style>
+@media(max-width:760px){
+nav:not([hidden]){inset:0 0 0 auto;border-radius:24px 0 0 24px;border-right:0;transform:translateX(105%)}
+nav:not([hidden])~#mb{left:auto;right:12px}
+body.m nav:not([hidden]){transform:none;box-shadow:-20px 0 60px #0003}
+}
+@media(min-width:761px){
+nav{inset:0 0 0 auto;border-right:0;border-left:1px solid #e3e3e3}
+main{margin-left:0;margin-right:220px}
+}
+</style>
