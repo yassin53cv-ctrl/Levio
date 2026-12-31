@@ -331,15 +331,14 @@ setInterval(async()=>{if(!/checkout|success/.test(location.hash)&&await sync()){
 #menu.open{clip-path:none;transform:none}
 </style>
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Poppins:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap">
 <style>
-:root{--serif:'Playfair Display',Georgia,serif}
-body,button,input,select,textarea,.btn,.badge{font-family:Poppins,system-ui,sans-serif!important}
-h1,h2,h3{font-family:var(--serif)!important}
-.card{width:100%;max-width:240px;justify-self:center}
+:root{--serif:Montserrat,system-ui,sans-serif}
+body,body *{font-family:Montserrat,system-ui,sans-serif!important;font-variant-numeric:lining-nums tabular-nums}
+.card{width:100%;max-width:140px;justify-self:center}
 .card .arch{aspect-ratio:1/1!important;border-radius:0!important;height:auto!important}
-.card h3{font-size:1rem}
-.card .price{font-size:.9rem}
-.card .btn{padding:7px;font-size:.82rem}
-@media(max-width:600px){.card{max-width:88%}}
+.card h3{font-size:.82rem!important}
+.card .price{font-size:.75rem!important}
+.card .btn{padding:5px!important;font-size:.7rem!important}
+.card .arch span{font-size:.65rem}
 </style>
