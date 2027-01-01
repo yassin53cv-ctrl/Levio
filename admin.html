@@ -138,6 +138,30 @@ aside b,.dark aside b{background:#16a34a;color:#fff;border-color:#16a34a}
 /* ===== خطوط ===== */
 body{font-family:'Outfit','IBM Plex Sans Arabic',Tahoma,sans-serif}
 .n,input[type=number],input[type=tel],#res{font-family:'Space Grotesk','Outfit','IBM Plex Sans Arabic',sans-serif;font-variant-numeric:tabular-nums}
+/* ===== قائمة ملء الشاشة ===== */
+#xclose{display:none}
+@media(max-width:1000px){
+aside{inset:0;width:100%;height:100dvh;padding:18px 16px 30px;transform:none;visibility:hidden;clip-path:circle(0 at calc(100% - 34px) 34px);transition:clip-path 1s cubic-bezier(.7,0,.2,1),visibility 0s 1s}
+.nav-open aside{visibility:visible;clip-path:circle(160% at calc(100% - 34px) 34px);transition:clip-path 1.4s cubic-bezier(.7,0,.2,1)}
+aside>*{flex:none}
+#nav,.nav-open .extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+aside #nav button,aside .extra button{flex-direction:column;justify-content:center;gap:8px;padding:16px 8px;border:1px solid #ffffff2e;border-radius:18px;font-size:15px}
+aside .extra{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+aside #nav b{position:absolute;top:8px;left:8px;margin:0}
+#xclose,aside #xclose{display:flex;justify-content:center;position:absolute;top:14px;right:14px;width:44px;height:44px;padding:0;border:1px solid #fff5;border-radius:50%;font-size:20px}
+.nav-open #xclose{animation:spin 1.2s .4s both}
+.nav-open aside .logo,.nav-open aside>p{animation:rise 1s .35s both}
+.nav-open aside #nav button,.nav-open aside .extra button{animation:rise .9s cubic-bezier(.2,.9,.2,1) both}
+.nav-open #nav button:nth-child(n){animation-delay:.45s}
+.nav-open #nav button:nth-child(n+3){animation-delay:.6s}
+.nav-open #nav button:nth-child(n+5){animation-delay:.75s}
+.nav-open #nav button:nth-child(n+7){animation-delay:.9s}
+.nav-open #nav button:nth-child(n+9){animation-delay:1.05s}
+.nav-open #nav button:nth-child(n+11){animation-delay:1.2s}
+.nav-open aside .extra button{animation-delay:1.35s}
+}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.7) rotate(6deg)}}
+@keyframes spin{from{opacity:0;transform:rotate(-270deg) scale(0)}}
 </style>
 </head>
 <body>
@@ -286,5 +310,6 @@ if(!d.orders||d.orders.some(o=>String(o.id)===id))throw Error('السيرفر ل
 D=d;ver++;dlg.close();draw();toast('تم مسح الطلب')}catch(e){toast(e.message);b.disabled=false}}}).observe(dlg,{childList:true});
 })();
 </script>
+<script>$('aside').insertAdjacentHTML('afterbegin','<button type="button" id="xclose" data-a="menu" aria-label="إغلاق القائمة">✕</button>');</script>
 </body>
 </html>
