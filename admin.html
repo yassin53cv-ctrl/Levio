@@ -173,6 +173,24 @@ aside{overscroll-behavior:contain}.thumbs svg{width:13px;height:13px;pointer-eve
 #toast:after{content:"";position:absolute;bottom:0;right:0;left:0;height:3px;background:#16a34a;transform-origin:right;animation:life 3.5s linear forwards}
 #toast.err:after{background:#d11a1a}@keyframes life{to{transform:scaleX(0)}}
 .dark #toast{background:#161616;color:#eee;border-color:#303030}
+/* ===== سرعة القائمة ===== */
+@media(max-width:1000px){
+aside{transition:clip-path .35s cubic-bezier(.7,0,.2,1),visibility 0s .35s}
+.nav-open aside{transition:clip-path .5s cubic-bezier(.7,0,.2,1)}
+.nav-open #xclose{animation:spin .45s .1s both}
+.nav-open aside .logo,.nav-open aside>p{animation:rise .35s .08s both}
+.nav-open aside #nav button,.nav-open aside .extra button{animation:rise .35s cubic-bezier(.2,.9,.2,1) both}
+.nav-open #nav button:nth-child(n){animation-delay:.1s}
+.nav-open #nav button:nth-child(n+3){animation-delay:.13s}
+.nav-open #nav button:nth-child(n+5){animation-delay:.16s}
+.nav-open #nav button:nth-child(n+7){animation-delay:.19s}
+.nav-open #nav button:nth-child(n+9){animation-delay:.22s}
+.nav-open #nav button:nth-child(n+11){animation-delay:.25s}
+.nav-open aside .extra button{animation-delay:.28s}
+}
+main{animation:f .12s}
+#main h2,#main.in tr{animation:none}
+.draw{animation-duration:.5s}
 </style>
 </head>
 <body>
@@ -268,7 +286,7 @@ const count=el=>{const t=el.textContent,f=t.match(/[\d,]+/);if(!f||calm)return;c
 const step=now=>{const k=Math.min((now-t0)/1100,1);el.textContent=k<1?t.replace(f[0],Math.round(end*(1-(1-k)**3)).toLocaleString('en-US')):t;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{io.unobserve(e.target);setTimeout(()=>{e.target.classList.remove('rv');e.target.querySelectorAll('.st .n, :scope.st .n').forEach(count)},i*90)}),{threshold:.05});
 let shown;
-new MutationObserver(()=>{if(tab===shown||!m.querySelector('.card'))return;shown=tab;if(calm)return;m.querySelectorAll('.card').forEach(c=>{c.classList.add('rv');io.observe(c)})}).observe(m,{childList:true});
+new MutationObserver(()=>{if(tab===shown||!m.querySelector('.card'))return;shown=tab;}).observe(m,{childList:true});
 addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||calm)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=document.createElement('span');s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.append(s);setTimeout(()=>s.remove(),600)});
 m.addEventListener('pointermove',e=>{const c=e.target.closest('.card.st');if(!c||calm||e.pointerType!=='mouse')return;const r=c.getBoundingClientRect();c.style.transform=`perspective(600px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*10}deg)`});
 m.addEventListener('pointerout',e=>{const c=e.target.closest('.card.st');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
