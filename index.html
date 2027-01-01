@@ -233,7 +233,7 @@ let cart=load('levio_cart').filter(i=>find(i.id)&&find(i.id).sizes[i.s]&&i.q>0),
 const unit=(p,s)=>(p.salePrice||p.price)+p.sizes[s][1];
 const sub=()=>cart.reduce((t,i)=>t+unit(find(i.id),i.s)*i.q,0);
 const ship=()=>sub()>=CONFIG.freeOver?0:CONFIG.shipping;
-let SITE={},PAYS=[],promo=null;
+let SITE={},PAYS=[],COD=true,promo=null;
 const off=()=>promo?Math.min(sub(),Math.round(promo.type==='percent'?sub()*promo.value/100:promo.value)):0;
 const grand=()=>sub()-off()+ship();
 const img=(src,alt)=>`<img src="${src}" alt="${esc(alt)}" loading="lazy">`;
@@ -267,7 +267,7 @@ checkout:()=>{if(!cart.length)return views.cart();
  return `<section class="flow"><div class="head"><h2>Checkout</h2><a href="#/cart">Back to bag</a></div><div class="cols"><form id="order" novalidate>
 <div class="card-box"><h3>Contact</h3>${f('name','Full name','text','name')}${f('phone','Phone number','tel','tel')}${f('email','Email address','email','email')}</div>
 <div class="card-box"><h3>Delivery</h3>${f('address','Full address','text','street-address')}${f('city','City','text','address-level2')}<label class="fl"><textarea name="notes" rows="2" placeholder=" ">${esc(draft.notes||'')}</textarea><span class="lb">Delivery instructions (optional)</span></label></div>
-<div class="card-box"><h3>Payment</h3><div class="pay"><label><input type="radio" name="pay" value="Cash on Delivery" checked>Cash on Delivery</label>${PAYS.map(p=>`<label><input type="radio" name="pay" value="${esc(p.name)}">${esc(p.name)}</label>`).join('')}</div><p id="payinfo" class="note"></p></div>
+<div class="card-box"><h3>Payment</h3><div class="pay">${[...(COD?[{name:'Cash on Delivery'}]:[]),...PAYS].map((p,i)=>`<label><input type="radio" name="pay" value="${esc(p.name)}" ${(draft.pay?draft.pay===p.name:!i)?'checked':''}>${p.logo?`<img src="${esc(p.logo)}" alt="" style="height:28px;width:auto;max-width:72px;object-fit:contain">`:''}${esc(p.name)}</label>`).join('')}</div><p id="payinfo" class="note"></p></div>
 <div class="card-box"><h3>Promo code</h3><div style="display:flex;gap:8px"><input id="pcode" placeholder="Code" value="${esc(promo?.code||'')}" style="flex:1;min-width:0;padding:12px"><button type="button" class="btn" id="papply">Apply</button></div></div>
 <button class="btn wide">Complete order, ${money(grand())}</button></form>
 <details class="card-box sum" ${innerWidth>820?'open':''}><summary><span>Order summary</span><strong>${money(grand())}</strong></summary>${cart.map(i=>{const p=find(i.id);return `<div class="mini"><span class="th">${img(p.images[0],p.name)}<b>${i.q}</b></span><div>${p.name}<br><small>${p.sizes[i.s][0]}</small></div><span>${money(unit(p,i.s)*i.q)}</span></div>`}).join('')}${summary()}</details></div></section>`},
@@ -286,6 +286,7 @@ policy:k=>{const t={shipping:['Shipping',`Delivery is ${money(CONFIG.shipping)},
 };
 let io;
 function render(scroll=true){
+ if(location.hash.startsWith('#/checkout')){location.href='checkout.html';return}
  queueMicrotask(applySite);
  const [r='',a,...x]=location.hash.slice(2).split('/');
  let q='';if(r==='search')try{q=decodeURIComponent(a||'')}catch{}
@@ -366,7 +367,7 @@ $('#social').innerHTML=Object.entries(CONFIG.social).map(([n,u])=>`<a href="${u}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.f){t.dataset.f=1;t.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#f2f2f2"/><rect x="128" y="110" width="44" height="40" fill="#000"/><rect x="95" y="150" width="110" height="160" fill="#fff"/><text x="150" y="238" font-family="serif" font-size="22" text-anchor="middle">LÉVIO</text></svg>')}},true);
 addEventListener('hashchange',()=>render());
 let seen='',pending;
-function apply(d){Object.assign(CONFIG,d.settings);SITE=d.site||{};PAYS=d.payments||[];if(SITE.whatsapp)CONFIG.whatsapp=SITE.whatsapp;setTimeout(()=>{applySite();showAd(d.ad)});
+function apply(d){Object.assign(CONFIG,d.settings);SITE=d.site||{};PAYS=d.payments||[];COD=d.cod!==false;if(SITE.whatsapp)CONFIG.whatsapp=SITE.whatsapp;setTimeout(()=>{applySite();showAd(d.ad)});
  PRODUCTS.splice(0,PRODUCTS.length,...d.products.map(p=>({...p,inStock:p.available&&p.stock>0,sizes:(SIZES[p.category]||SIZES.perfume).map((n,i)=>[n,i?p.extra50:0])})));
  cart=load('levio_cart').filter(i=>find(i.id)&&find(i.id).sizes[i.s]&&i.q>0)}
 async function sync(){try{const r=await fetch('/api/db');if(!r.ok)return;const d=await r.json(),t=JSON.stringify(d);if(t===seen)return;seen=t;apply(d);try{localStorage.setItem('levio_db',t)}catch{}return true}catch{}}
