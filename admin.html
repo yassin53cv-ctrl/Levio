@@ -1009,7 +1009,6 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Obj
 if(store.get('localStorage','levio-admin-theme')==='light')adm.classList.add('lt');
 document.querySelectorAll('[data-ic]').forEach(e=>e.outerHTML=ico(e.dataset.ic));
 if(key)login();else gate();
-setInterval(async()=>{if(!D||busy||dlg.open||document.hidden||sel.size||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;try{const j=await api();if(JSON.stringify(j)!==JSON.stringify(D)&&!busy){D=j;draw()}}catch{}},30000);
 </script><script>
 (function(){
  var bar=document.createElement("div");bar.id="a-prog";document.body.appendChild(bar);
@@ -1020,4 +1019,66 @@ setInterval(async()=>{if(!D||busy||dlg.open||document.hidden||sel.size||/INPUT|S
  var q=0;function charts(){q=0;document.querySelectorAll(".chartw svg").forEach(function(sv){if(sv.dataset.dr)return;sv.dataset.dr=1;sv.querySelectorAll("path").forEach(function(p){var f=p.getAttribute("fill");if(f&&f!=="none"&&f.indexOf("url")!==0&&f!=="transparent"&&!p.getAttribute("stroke")){p.classList.add("ar")}else if(f&&f.indexOf("url")===0&&!p.getAttribute("stroke")){p.classList.add("ar")}else if(p.getAttribute("stroke")&&(!f||f==="none")){p.setAttribute("pathLength","1");p.classList.add("dr")}})})}
  new MutationObserver(function(){if(!q)q=requestAnimationFrame(charts)}).observe(document.body,{childList:true,subtree:true});
 })();
-</script></body></html>
+</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap">
+<style>
+#adm,#adm.lt{--ab:#f7f7f7;--ap:#fff;--ap2:#f1f1f1;--al:#e4e4e4;--at:#0c0c0c;--am:#666;--ac:#0c0c0c;--acx:#fff;--in:#f3f3f3}
+#adm .a-sb{--ab:#0c0c0c;--ap2:#1d1d1d;--ac:#fff;--acx:#0c0c0c;--at:#fff;background:#0c0c0c;color:#fff;width:248px}
+#adm .a-logo{font:400 44px 'Cormorant Garamond',Georgia,serif;letter-spacing:.02em;padding:0 0 28px;direction:ltr}.a-logo small{display:block;font:13px/1.4 Alexandria}
+.a-nv .bg,.a-nv .on .bg{background:#fff;color:#000;border-radius:50%;height:26px;font-style:normal}.a-nv button:not(.on) .bg{background:#fff}.a-nv .on .bg{background:#000;color:#fff}
+.a-promo{margin-top:auto;border-radius:14px;overflow:hidden;width:100%}.a-ver{text-align:center;font-size:12px;padding-top:14px;direction:ltr}
+#adm .a-cd,#adm .a-sc{border:1px solid var(--al);border-radius:14px;box-shadow:none;background:#fff}
+.num,#adm td,#adm .a-sc b{font-family:'IBM Plex Sans Arabic',sans-serif;font-variant-numeric:tabular-nums}
+.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}.k4 .a-sc{display:flex;justify-content:space-between;align-items:center;padding:18px}.k4 b{display:block;font-size:28px}.k4 .ic{background:#eee;border-radius:50%;width:62px;height:62px;display:grid;place-items:center}.k4 .ic svg{width:28px}
+.rg{display:flex;flex-wrap:wrap;gap:8px}.rg button{border:1px solid var(--al);border-radius:10px;padding:4px 14px}.rg .on{background:#000;color:#fff}
+.g3{display:grid;grid-template-columns:1fr 1.3fr 1.2fr;gap:16px;margin-top:16px}.ln{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--al);cursor:pointer}.ln img{width:46px;height:46px;border-radius:8px;object-fit:cover}
+.a-find{flex:1;max-width:480px;margin-inline:16px;padding:10px 16px;border-radius:12px;border:1px solid var(--al);background:#f3f3f3;font:inherit}
+@media(max-width:1000px){.k4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}.a-find{display:none}}
+@media print{body.inv>*:not(#inv){display:none!important}#inv{display:block!important;font-family:Alexandria;padding:24px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond&display=swap">
+<script>
+adm.classList.add('lt');document.querySelector('[data-a=theme]')?.remove();
+$('.a-logo').innerHTML='LÉVIO<small>Perfumes and Musk</small>';
+$('#asb').insertAdjacentHTML('beforeend','<img class="a-promo" id="promo" alt="" hidden><div class="a-ver">LÉVIO Admin v1.0</div>');
+NAV.splice(0,NAV.length,['dash','الرئيسية','home'],['ord','الطلبات','cart'],['prod','المنتجات','tag'],['usr','العملاء','users'],['inv','المخزون','box'],['ana','التقارير','chart'],['ads','التسويق','megaphone'],['set','الإعدادات','gear'],...[['bal','الرصيد'],['trk','تتبع الطلبات'],['fu','متابعة العملاء'],['sec','الأمان'],['cnt','تعديل الموقع'],['img','صور الموقع'],['promos','أكواد الخصم'],['pay','طرق الدفع']].map(x=>[...x,'gear']));
+const HIDE=['bal','trk','fu','sec','cnt','img','promos','pay'];
+/* unread orders: seen IDs persist on this device */
+const seen=()=>{try{return new Set(JSON.parse(store.get('localStorage','levio-seen')))}catch{return new Set()}};
+const unread=()=>{let raw=store.get('localStorage','levio-seen');if(!raw){raw=JSON.stringify(D.orders.filter(o=>o.status!=='Pending').map(o=>o.id));store.set('localStorage','levio-seen',raw)}const s=seen();return new Set(D.orders.map(o=>o.id).filter(id=>!s.has(id))).size};
+function badgeUp(){if(tab==='ord'&&!document.hidden){unread();store.set('localStorage','levio-seen',JSON.stringify([...new Set([...seen(),...D.orders.map(o=>o.id)])]))}
+ const n=unread(),b=$('#nv [data-t=ord]');if(b){b.querySelector('.bg')?.remove();if(n)b.insertAdjacentHTML('beforeend',`<i class="bg">${n}</i>`)}$('#abn').hidden=!n;$('#abn').textContent=n;document.title=(n?`(${n}) `:'')+'LÉVIO — لوحة الإدارة'}
+/* figures */
+let rng='7';
+const between=(a,b)=>live().filter(o=>{const t=+new Date(o.date);return t>=a&&t<b});
+function profit(l){let p=0;for(const o of l){p+=(+o.total||0)-(+o.shipping||0);for(const i of o.items){const c=i.cost??(+D.products.find(x=>x.id===i.id)?.cost*i.q||null);if(c===null)return null;p-=c}}return p}
+function buckets(){const now=new Date(),day=(n)=>{const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d};
+ if(rng==='y')return Array.from({length:now.getMonth()+1},(_,m)=>[new Date(now.getFullYear(),m,1),new Date(now.getFullYear(),m+1,1),{month:'short'}]);
+ if(rng==='w')return Array.from({length:12},(_,i)=>[day((11-i)*7+6),day((11-i)*7-1),{day:'numeric',month:'short'}]);
+ return Array.from({length:+rng},(_,i)=>[day(rng-1-i),day(rng-2-i),rng==='7'?{weekday:'long'}:{day:'numeric'}])}
+function lineChart(){const b=buckets(),v=b.map(([a,z])=>sum(between(+a,+z))),m=Math.max(1,...v),W=1000,x=i=>W-40-i*(W-80)/Math.max(1,b.length-1),y=n=>190-n/m*160,pts=v.map((n,i)=>x(i)+','+y(n)).join(' ');
+ return`<svg viewBox="0 0 ${W} 225" width="100%"><polygon points="${x(0)},190 ${pts} ${x(b.length-1)},190" fill="#0001"/><polyline points="${pts}" fill="none" stroke="#000" stroke-width="2.5"/>${v.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="4"><title>${fmtN(n)}</title></circle>${b.length<=12?`<text x="${x(i)}" y="${y(n)-10}" text-anchor="middle" font-size="12">${fmtN(n)}</text>`:''}${b.length<=12||i%3==0?`<text x="${x(i)}" y="215" text-anchor="middle" font-size="12" fill="#666">${dfmt(b[i][0],b[i][2])}</text>`:''}`).join('')}</svg>`}
+PAGES.dash=()=>{const now=Date.now(),M=30*864e5,a=between(now-M,now+M),p=between(now-2*M,now-M);
+ const pct=(c,o)=>c===null||!o?'—':`${c>=o?'▲ +':'▼ '}${Math.round((c-o)/Math.abs(o)*100)}%`;
+ const k=(l,v,d,i)=>`<div class="a-sc"><div><b>${v}</b><span>${l}</span><div class="num">${d}</div></div><div class="ic">${ico(i)}</div></div>`;
+ const pa=profit(a),sold={};live().forEach(o=>o.items.forEach(i=>{const s=sold[i.name]||=[0,0];s[0]+=i.q;s[1]+=+i.total||0}));
+ const top=Object.entries(sold).sort((x,y)=>y[1][0]-x[1][0]).slice(0,4),img=n=>esc(D.products.find(x=>x.name===n)?.images?.[0]||''),C=custs();
+ const row=(l,v)=>`<div class="ln"><span>${l}</span><b class="num">${v}</b></div>`;
+ return`<div class="k4">${k('صافي الأرباح',pa===null?'—':money(pa),pa===null?'أضف تكلفة المنتجات':pct(pa,profit(p)),'chart')}${k('إجمالي المبيعات',money(sum(a)),pct(sum(a),sum(p)),'coins')}${k('إجمالي الطلبات',a.length,pct(a.length,p.length),'cart')}${k('معدل التحويل','—','لا يوجد تتبع للزيارات','chart')}</div>
+ ${card('المبيعات',`<div class="rg">${[['7','7 أيام'],['30','30 يوم'],['w','أسبوعي'],['y','هذا العام']].map(([v,t])=>`<button data-rg="${v}" class="${v===rng?'on':''}">${t}</button>`).join('')}</div>${lineChart()}`)}
+ <div class="g3">${card('إحصائيات سريعة',row('عملاء جدد (30 يوم)',C.filter(c=>D.orders.filter(o=>String(o.phone).replace(/\D/g,'').slice(-10)===String(c.phone).replace(/\D/g,'').slice(-10)).every(o=>now-new Date(o.date)<M)).length)+row('متوسط قيمة الطلب',money(Math.round(sum(a)/(a.length||1))))+row('أكثر منتج مبيعاً',esc(top[0]?.[0]||'—'))+row('معدل العودة',Math.round(C.filter(c=>c.n>1).length/(C.length||1)*100)+'%'))}
+ ${card('أفضل المنتجات مبيعاً',top.map(([n,[q,r]])=>`<div class="ln"><img src="${img(n)}" alt=""><b>${esc(n)}</b><span class="num">${q} مبيعة<br>${money(r)}</span></div><progress max="${top[0][1][0]}" value="${q}" style="width:100%;accent-color:#000"></progress>`).join('')||'لا توجد مبيعات بعد')}
+ ${card('أحدث الطلبات',newest().slice(0,5).map(o=>`<div class="ln" data-o="${esc(o.id)}"><div><b>${esc(o.id)}</b><br><small>${esc(o.name)} · ${new Date(o.date).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'short',timeStyle:'short'})}</small></div><span class="num">${money(o.total)}</span>${badge(o.status)}</div>`).join('')||'لا توجد طلبات بعد')}</div>`};
+const _ana=PAGES.ana;PAGES.ana=()=>{const l=live(),rev=sum(l),ship=l.reduce((t,o)=>t+(+o.shipping||0),0),off=l.reduce((t,o)=>t+(+o.discount||0),0),p=profit(l),v=x=>p===null?'—':x;return`<div class="k4">${[['إجمالي الإيرادات',money(rev)],['تكلفة المنتجات',v(money(rev-ship-p))],['رسوم الشحن',money(ship)],['الخصومات',money(off)],['صافي الربح',v(money(p))],['هامش الربح',v(Math.round(p/(rev-ship||1)*100)+'%')]].map(([a,b])=>`<div class="a-sc"><div><b>${b}</b><span>${a}</span></div></div>`).join('')}</div>`+_ana()};
+PAGES.inv=()=>table(['المنتج','المخزون','التكلفة','الحالة',''],[...D.products].sort((a,b)=>a.stock-b.stock).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.stock}</td><td>${p.cost?money(p.cost):'—'}</td><td>${p.stock<=0?'نفد':p.stock<=3?'كمية قليلة':'متوفر'}</td><td><button class="btn2" data-e="${esc(p.id)}">تعديل</button></td></tr>`));
+const _set=PAGES.set;PAGES.set=()=>`<div class="rg" style="margin-bottom:12px">${HIDE.map(k=>`<button data-t="${k}">${NAV.find(n=>n[0]===k)[1]}</button>`).join('')}</div>`+_set();
+const _draw=draw;draw=function(){_draw();HIDE.forEach(k=>$(`#nv [data-t=${k}]`)?.remove());const im=D.products.find(p=>p.images?.[0])?.images[0];if(im){$('#promo').src=im;$('#promo').hidden=false}badgeUp()};
+const _edit=edit;edit=function(id){_edit(id);const c=D.products.find(p=>p.id===id)?.cost??'';$('#pf h3').insertAdjacentHTML('afterend',`<label>تكلفة المنتج<input name="cost" type="number" min="0" value="${esc(c)}"></label>`)};
+const _order=order;order=function(id){_order(id);const o=D.orders.find(o=>o.id===id);if(!o)return;const b=document.createElement('button');b.type='button';b.className='btn2';b.textContent='طباعة الفاتورة';b.onclick=()=>{const v=document.createElement('div');v.id='inv';v.hidden=true;v.innerHTML=`<h2>LÉVIO — فاتورة ${esc(o.id)}</h2><p>${[o.name,o.phone,o.address,o.pay].filter(Boolean).map(esc).join('<br>')}</p>${o.items.map(i=>`<p>${esc(i.name)} ${esc(i.size)} × ${i.q} — ${money(i.total)}</p>`).join('')}<h3>الإجمالي ${money(o.total)}</h3>`;document.body.append(v);document.body.classList.add('inv');dlg.close();print();v.remove();document.body.classList.remove('inv')};dlg.querySelector('.a-fm').append(b)};
+$('.a-act').insertAdjacentHTML('beforebegin','<input class="a-find" id="find" placeholder="البحث في الطلبات أو المنتجات… (Enter)">');
+$('#find').onkeydown=e=>{if(e.key!=='Enter'||!D)return;q=e.target.value.trim();tab=D.products.some(p=>has(p.name))?'prod':'ord';flt='';e.target.blur();draw()};
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rg]');if(r){rng=r.dataset.rg;draw()}});
+/* poll every 8s: badge always updates, page redraws only when you're not editing */
+let sig='';setInterval(async()=>{if(!D||busy)return;try{const j=await api();if(busy)return;const s=JSON.stringify(j);if(s!==JSON.stringify(D))D=j;if(s!==sig){badgeUp();if(!dlg.open&&!sel.size&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){draw();sig=s}}}catch{}},8000);
+document.addEventListener('visibilitychange',()=>{if(D&&!document.hidden)badgeUp()});
+</script>
+</body></html>
