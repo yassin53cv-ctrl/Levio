@@ -233,13 +233,16 @@ let cart=load('levio_cart').filter(i=>find(i.id)&&find(i.id).sizes[i.s]&&i.q>0),
 const unit=(p,s)=>(p.salePrice||p.price)+p.sizes[s][1];
 const sub=()=>cart.reduce((t,i)=>t+unit(find(i.id),i.s)*i.q,0);
 const ship=()=>sub()>=CONFIG.freeOver?0:CONFIG.shipping;
+let SITE={},PAYS=[],promo=null;
+const off=()=>promo?Math.min(sub(),Math.round(promo.type==='percent'?sub()*promo.value/100:promo.value)):0;
+const grand=()=>sub()-off()+ship();
 const img=(src,alt)=>`<img src="${src}" alt="${esc(alt)}" loading="lazy">`;
 const priceHTML=(p,s=0)=>`<span class="price">${money(unit(p,s))}${p.salePrice?`<del>${money(p.price+p.sizes[s][1])}</del>`:''}</span>`;
 const card=p=>`<article class="card fade"><a class="arch" href="#/product/${p.id}">${img(p.images[0],p.name)}${p.inStock?(p.badge?`<span class="tag">${p.badge}</span>`:''):'<span class="tag">Sold out</span>'}</a><h3><a href="#/product/${p.id}">${p.name}</a></h3>${priceHTML(p)}<button class="btn line" data-add="${p.id}" ${p.inStock?'':'disabled'}>${p.inStock?'Add to cart':'Sold out'}</button></article>`;
 const grid=list=>`<div class="grid">${list.map(card).join('')}</div>`;
 const sec=(t,list)=>`<section><h2>${t}</h2>${grid(list)}</section>`;
 const by=c=>PRODUCTS.filter(p=>p.category===c);
-const summary=()=>`<div class="row"><span>Subtotal</span><span>${money(sub())}</span></div><div class="row"><span>Shipping</span><span>${ship()?money(ship()):'Free'}</span></div><div class="row total"><span>Total</span><span>${money(sub()+ship())}</span></div>`;
+const summary=()=>`<div class="row"><span>Subtotal</span><span>${money(sub())}</span></div><div class="row"><span>Shipping</span><span>${ship()?money(ship()):'Free'}</span></div>${off()?`<div class="row"><span>Discount (${esc(promo.code)})</span><span>-${money(off())}</span></div>`:''}<div class="row total"><span>Total</span><span>${money(grand())}</span></div>`;
 const about=()=>`<section class="split"><div class="arch gal">${img(I.g,'LÉVIO fragrance')}</div><div><h2>A scent that stays with you</h2><p>LÉVIO began with a simple idea: fragrance should feel personal. We choose perfumes and musk oils that sit beautifully on skin and leave a calm, lasting impression.</p><p style="margin:16px 0 24px">Each blend is picked for balance, longevity and character.</p><a class="btn" href="#/shop">Shop the collection</a></div></section>`;
 const steps=n=>`<ol class="steps">${['Bag','Details','Done'].map((t,i)=>`<li class="${i<=n?'act':''}">${t}</li>`).join('')}</ol>`;
 const views={
@@ -264,9 +267,10 @@ checkout:()=>{if(!cart.length)return views.cart();
  return `<section class="flow"><div class="head"><h2>Checkout</h2><a href="#/cart">Back to bag</a></div><div class="cols"><form id="order" novalidate>
 <div class="card-box"><h3>Contact</h3>${f('name','Full name','text','name')}${f('phone','Phone number','tel','tel')}${f('email','Email address','email','email')}</div>
 <div class="card-box"><h3>Delivery</h3>${f('address','Full address','text','street-address')}${f('city','City','text','address-level2')}<label class="fl"><textarea name="notes" rows="2" placeholder=" ">${esc(draft.notes||'')}</textarea><span class="lb">Delivery instructions (optional)</span></label></div>
-<div class="card-box"><h3>Payment</h3><div class="pay"><label><input type="radio" name="pay" value="Cash on Delivery" checked>Cash on Delivery</label></div><p id="payinfo" class="note"></p></div>
-<button class="btn wide">Complete order, ${money(sub()+ship())}</button></form>
-<details class="card-box sum" ${innerWidth>820?'open':''}><summary><span>Order summary</span><strong>${money(sub()+ship())}</strong></summary>${cart.map(i=>{const p=find(i.id);return `<div class="mini"><span class="th">${img(p.images[0],p.name)}<b>${i.q}</b></span><div>${p.name}<br><small>${p.sizes[i.s][0]}</small></div><span>${money(unit(p,i.s)*i.q)}</span></div>`}).join('')}${summary()}</details></div></section>`},
+<div class="card-box"><h3>Payment</h3><div class="pay"><label><input type="radio" name="pay" value="Cash on Delivery" checked>Cash on Delivery</label>${PAYS.map(p=>`<label><input type="radio" name="pay" value="${esc(p.name)}">${esc(p.name)}</label>`).join('')}</div><p id="payinfo" class="note"></p></div>
+<div class="card-box"><h3>Promo code</h3><div style="display:flex;gap:8px"><input id="pcode" placeholder="Code" value="${esc(promo?.code||'')}" style="flex:1;min-width:0;padding:12px"><button type="button" class="btn" id="papply">Apply</button></div></div>
+<button class="btn wide">Complete order, ${money(grand())}</button></form>
+<details class="card-box sum" ${innerWidth>820?'open':''}><summary><span>Order summary</span><strong>${money(grand())}</strong></summary>${cart.map(i=>{const p=find(i.id);return `<div class="mini"><span class="th">${img(p.images[0],p.name)}<b>${i.q}</b></span><div>${p.name}<br><small>${p.sizes[i.s][0]}</small></div><span>${money(unit(p,i.s)*i.q)}</span></div>`}).join('')}${summary()}</details></div></section>`},
 success:()=>{const o=lastOrder;if(!o)return views.home();
  const q=o.items.reduce((t,i)=>t+i.q,0),row=(a,b,c='')=>`<div class="vc-tot ${c}"><span>${a}</span><b>${b}</b></div>`;
  return `<div class="vc"><header class="vc-hdr"><a href="#/shop">← Shop</a><img src="${LOGO}" alt="LÉVIO"></header>
@@ -282,6 +286,7 @@ policy:k=>{const t={shipping:['Shipping',`Delivery is ${money(CONFIG.shipping)},
 };
 let io;
 function render(scroll=true){
+ queueMicrotask(applySite);
  const [r='',a,...x]=location.hash.slice(2).split('/');
  let q='';if(r==='search')try{q=decodeURIComponent(a||'')}catch{}
  const flow=r==='cart'||r==='checkout';document.body.classList.toggle('noft',flow);document.body.classList.toggle('done',r==='success'&&!!lastOrder);
@@ -292,7 +297,16 @@ function render(scroll=true){
  if(window.IntersectionObserver){io&&io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}));els.forEach(e=>io.observe(e))}else els.forEach(e=>e.classList.add('in'));
  payInfo();
 }
-function payInfo(){const el=$('#payinfo');if(el)el.textContent='Pay in cash when your order arrives.'}
+function payInfo(){const el=$('#payinfo'),r=document.querySelector('[name=pay]:checked'),p=PAYS.find(p=>p.name===r?.value);if(el)el.textContent=p?[p.number,p.note].filter(Boolean).join(' · '):'Pay in cash when your order arrives.'}
+document.addEventListener('click',async e=>{if(e.target.id!=='papply')return;const code=$('#pcode').value.trim();promo=null;
+ if(code){try{const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'promo',code})});if(!r.ok)throw 0;promo=await r.json();toast('Code applied')}catch{toast('Invalid code')}}render(false)});
+function applySite(){const t=SITE,h=$('.hx-txt');if(h){if(t.heroTitle)h.querySelector('h1').textContent=t.heroTitle;if(t.heroText)h.querySelector('p').textContent=t.heroText;if(t.heroImage)$('.hx-art img').src=t.heroImage}
+ if(t.logo)document.querySelectorAll('.logo img').forEach(i=>i.src=t.logo);
+ for(const n of ['Instagram','Facebook','TikTok'])if(t[n.toLowerCase()])CONFIG.social[n]=t[n.toLowerCase()];
+ $('#social').innerHTML=Object.entries(CONFIG.social).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+ let a=$('#announce');if(!a){a=document.createElement('div');a.id='announce';a.style.cssText='background:#000;color:#fff;text-align:center;padding:8px 16px';document.body.prepend(a)}a.textContent=t.announce||'';a.hidden=!t.announce}
+function showAd(ad){if(!ad||sessionStorage.levio_ad==ad.at||/checkout|success/.test(location.hash))return;sessionStorage.levio_ad=ad.at;const d=document.createElement('dialog');d.style.cssText='border:0;border-radius:18px;padding:24px;max-width:min(420px,90vw);text-align:center';
+ d.innerHTML=`${ad.image?`<img src="${esc(ad.image)}" alt="" style="width:100%;border-radius:12px">`:''}<h2>${esc(ad.title)}</h2><p>${esc(ad.text)}</p><button class="btn">Close</button>`;d.querySelector('button').onclick=()=>d.remove();document.body.append(d);d.showModal()}
 function update(){save('levio_cart',cart);const c=$('#count');c.textContent=cart.reduce((t,i)=>t+i.q,0);c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 function add(id,s,q){const p=find(id);if(!p||!p.inStock)return;const i=cart.find(i=>i.id===id&&i.s===s);i?i.q=Math.min(10,i.q+q):cart.push({id,s,q});update();toast(`Added ${p.name}`)}
@@ -314,11 +328,11 @@ app.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,el=f
  const rules={name:[v('name').length>=3,'Enter your full name'],phone:[/^(\+?20|0)1[0125]\d{8}$/.test(v('phone').replace(/[\s-]/g,'')),'Enter an Egyptian mobile number, like 01012345678'],email:[emailOK(v('email')),'Enter a valid email, like name@example.com'],address:[v('address').length>=8,'Enter your street, building and apartment'],city:[v('city').length>=2,'Enter your city']};
  let first;for(const n in rules){const [ok,m]=rules[n];mark(el[n],ok?'':m);if(!ok&&!first)first=el[n]}
  if(first){first.focus();return}
- if(f.dataset.busy)return;const id=pending||=('LV-'+Date.now().toString(36).toUpperCase()),total=sub()+ship(),pay=el.pay.value;
+ if(f.dataset.busy)return;const id=pending||=('LV-'+Date.now().toString(36).toUpperCase()),total=grand(),pay=el.pay.value;
  const text=[`LÉVIO order ${id}`,...cart.map(i=>`${find(i.id).name} ${find(i.id).sizes[i.s][0]} × ${i.q}`),`Total: ${money(total)}`,pay,v('name'),v('phone'),v('email'),`${v('address')}, ${v('city')}`,v('notes')].join('\n');
  lastOrder={id,total,pay,name:v('name'),text,sub:sub(),ship:ship(),phone:v('phone'),address:`${v('address')}, ${v('city')}`,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
  items:cart.map(i=>{const p=find(i.id);return{name:p.name,size:p.sizes[i.s][0],q:i.q,total:unit(p,i.s)*i.q,img:p.images[0]}})};f.dataset.busy=1;
- try{const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'order',order:{id,name:v('name'),phone:v('phone'),email:v('email'),address:lastOrder.address,pay,notes:v('notes'),items:cart}})});if(!r.ok)throw Error((await r.json()).error||'Order not sent')}catch(x){delete f.dataset.busy;toast(x.message);return}
+ try{const r=await fetch('/api/db',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'order',order:{id,name:v('name'),phone:v('phone'),email:v('email'),address:lastOrder.address,pay,notes:v('notes'),promo:promo?.code||'',items:cart}})});if(!r.ok)throw Error((await r.json()).error||'Order not sent')}catch(x){delete f.dataset.busy;toast(x.message);return}
  notifyPushover(lastOrder);
  pending=null;save('levio_orders',[...load('levio_orders'),lastOrder]);
  cart=[];draft={};update();location.hash='#/success';
@@ -352,7 +366,7 @@ $('#social').innerHTML=Object.entries(CONFIG.social).map(([n,u])=>`<a href="${u}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.f){t.dataset.f=1;t.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#f2f2f2"/><rect x="128" y="110" width="44" height="40" fill="#000"/><rect x="95" y="150" width="110" height="160" fill="#fff"/><text x="150" y="238" font-family="serif" font-size="22" text-anchor="middle">LÉVIO</text></svg>')}},true);
 addEventListener('hashchange',()=>render());
 let seen='',pending;
-function apply(d){Object.assign(CONFIG,d.settings);
+function apply(d){Object.assign(CONFIG,d.settings);SITE=d.site||{};PAYS=d.payments||[];if(SITE.whatsapp)CONFIG.whatsapp=SITE.whatsapp;setTimeout(()=>{applySite();showAd(d.ad)});
  PRODUCTS.splice(0,PRODUCTS.length,...d.products.map(p=>({...p,inStock:p.available&&p.stock>0,sizes:(SIZES[p.category]||SIZES.perfume).map((n,i)=>[n,i?p.extra50:0])})));
  cart=load('levio_cart').filter(i=>find(i.id)&&find(i.id).sizes[i.s]&&i.q>0)}
 async function sync(){try{const r=await fetch('/api/db');if(!r.ok)return;const d=await r.json(),t=JSON.stringify(d);if(t===seen)return;seen=t;apply(d);try{localStorage.setItem('levio_db',t)}catch{}return true}catch{}}
