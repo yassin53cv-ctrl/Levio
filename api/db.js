@@ -6,7 +6,7 @@ const txt=(v,n=300)=>String(v??'').replace(/[<>"`\\]/g,'').trim().slice(0,n);
 const link=v=>/^https:\/\/[^\s"'<>`\\]+$/.test(v||'')?v:'';
 const mkHash=(p,s=c.randomBytes(8).toString('hex'))=>s+':'+c.scryptSync(String(p),s,32).toString('hex');
 const strip=({users,...d},owner)=>({...d,owner,users:owner?(users||[]).map(({u,on})=>({u,on})):[]});
-const pub=d=>({products:d.products,settings:d.settings,site:d.site||{},ad:d.ad?.on?d.ad:null,payments:(d.payments||[]).filter(p=>p.on),cod:d.cod!==false});
+const pub=d=>({products:d.products.map(({cost,...p})=>p),settings:d.settings,site:d.site||{},ad:d.ad?.on?d.ad:null,payments:(d.payments||[]).filter(p=>p.on),cod:d.cod!==false});
 const findPromo=(d,code)=>(d.promos||[]).find(p=>p.on&&p.code===String(code||'').trim().toUpperCase());
 function staff(d,h){const m=/^u ([^:]+):(.+)$/.exec(h||'');if(!m)return false;try{const u=(d.users||[]).find(x=>x.on&&x.u===decodeURIComponent(m[1]));if(!u)return false;const salt=u.h.split(':')[0];return mkHash(decodeURIComponent(m[2]),salt)===u.h}catch{return false}}
 async function bin(data){const r=await fetch('https://api.jsonbin.io/v3/b/'+process.env.JSONBIN_BIN_ID+(data?'':'/latest'),{method:data?'PUT':'GET',headers:{'X-Master-Key':process.env.JSONBIN_MASTER_KEY,'Content-Type':'application/json'},body:data&&JSON.stringify(data)});
@@ -22,14 +22,15 @@ async function run(req){
  const d=await bin();if(req.method==='GET')return strip(d,owner);
  if(b.action==='order'){const o=b.order;if(d.orders.some(x=>x.id===o.id))return{ok:1};
   if(!o.items?.length||!o.name||!o.phone)throw Error('Incomplete order');
-  const items=o.items.map(i=>{const p=d.products.find(p=>p.id===i.id),q=Math.floor(i.q);if(!p||!p.available||!(q>0)||p.stock<q)throw Error((p?p.name:'A product')+' is out of stock');p.stock-=q;return{id:p.id,name:p.name,size:(p.category==='musk'?['6 ml','12 ml']:['30 ml','50 ml'])[i.s?1:0],q,total:((p.salePrice||p.price)+(i.s?p.extra50:0))*q}});
+  const items=o.items.map(i=>{const p=d.products.find(p=>p.id===i.id),q=Math.floor(i.q);if(!p||!p.available||!(q>0)||p.stock<q)throw Error((p?p.name:'A product')+' is out of stock');p.stock-=q;return{id:p.id,...(+p.cost>0&&{cost:+p.cost*q}),name:p.name,size:(p.category==='musk'?['6 ml','12 ml']:['30 ml','50 ml'])[i.s?1:0],q,total:((p.salePrice||p.price)+(i.s?p.extra50:0))*q}});
   const chosen=(d.payments||[]).find(p=>p.on&&p.name===o.pay),pay=chosen?chosen.name:d.cod!==false&&(o.pay||'Cash on Delivery')==='Cash on Delivery'?'Cash on Delivery':null;
   if(!pay)throw Error('This payment method is not available. Refresh the page.');
   const shot=link(o.shot);if(pay!=='Cash on Delivery'&&!shot.startsWith('https://i.ibb.co/'))throw Error('Upload the transfer screenshot');
   const sub=items.reduce((t,i)=>t+i.total,0),s=d.settings;
   const code=findPromo(d,o.promo);if(o.promo&&!code)throw Error('This promo code is no longer valid');
+  const ship=sub>=s.freeOver?0:s.shipping;
   const off=code?Math.min(sub,Math.round(code.type==='percent'?sub*code.value/100:code.value)):0;
-  d.orders.push(clean({id:String(o.id),name:o.name,phone:o.phone,email:o.email,address:o.address,pay,shot:pay==='Cash on Delivery'?'':shot,notes:o.notes,items,promo:code?.code||'',discount:off,total:sub-off+(sub>=s.freeOver?0:s.shipping),status:'Pending',date:new Date().toISOString()}))}
+  d.orders.push(clean({id:String(o.id),name:o.name,phone:o.phone,email:o.email,address:o.address,pay,shot:pay==='Cash on Delivery'?'':shot,notes:o.notes,items,promo:code?.code||'',discount:off,shipping:ship,total:sub-off+ship,status:'Pending',date:new Date().toISOString()}))}
  if(isPublic){await bin(d);return{ok:1}}
  if(b.action==='save'){const p=clean(b.product),n=d.products.findIndex(x=>x.id===p.id);
   if(n>-1&&d.products[n].stock!==b.oldStock)throw Error('Stock changed while you were editing. Reopen the product.');
