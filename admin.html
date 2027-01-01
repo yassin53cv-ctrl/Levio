@@ -129,6 +129,11 @@ aside button:hover svg{animation:wig .5s}@keyframes wig{25%{transform:rotate(-15
 @keyframes float{to{transform:translate(60vw,40vh) scale(1.6)}}
 .k{background-image:linear-gradient(110deg,transparent 40%,#8886 50%,transparent 60%);background-size:250%;animation:shine 3s linear infinite}
 @media(prefers-reduced-motion:reduce){.blob{display:none}}
+/* ===== v3 ===== */
+.s-Pending{background:#e3f8ea;color:#0a8f3c}.s-Cancelled{background:#fde7e7;color:#d11a1a}.dot{background:#16a34a}
+.dark .s-Pending{background:#0f3d22;color:#4ade80}.dark .s-Cancelled{background:#4a1414;color:#f87171}
+aside b,.dark aside b{background:#16a34a;color:#fff;border-color:#16a34a}
+#odel,.dark #odel{background:#d11a1a;color:#fff;border-color:#d11a1a;width:100%}
 </style>
 </head>
 <body>
@@ -264,6 +269,17 @@ const det=document.createElement('details');det.className='w';det.innerHTML='<su
 let old;const draw=()=>{if(area.value===old)return;old=area.value;const l=old.split('\n').map(x=>x.trim()).filter(Boolean);box.innerHTML=l.map((u,i)=>`<div><img src="${E(u)}" alt=""><button type="button" data-i="${i}">×</button></div>`).join('')};
 box.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const l=area.value.split('\n').map(x=>x.trim()).filter(Boolean);l.splice(+i,1);area.value=l.join('\n');draw()};
 draw();clearInterval(timer);timer=setInterval(draw,400)}).observe(dlg,{childList:true});
+})();
+</script>
+<script>
+(()=>{
+const dlg=$('#dlg');
+new MutationObserver(()=>{const st=dlg.querySelector('#status');if(!st||dlg.querySelector('#odel'))return;
+const id=st.dataset.v,b=document.createElement('button');b.type='button';b.id='odel';b.textContent='🗑️ مسح سجل الطلب';st.after(b);
+b.onclick=async()=>{if(!confirm('مسح الطلب ده نهائياً؟ مش هينفع ترجعه.'))return;b.disabled=true;
+try{const d=await api({action:'orderDelete',id:isNaN(id)?id:D.orders.find(o=>String(o.id)===id)?.id});
+if(!d.orders||d.orders.some(o=>String(o.id)===id))throw Error('السيرفر لسه مش بيدعم مسح الطلبات');
+D=d;ver++;dlg.close();draw();toast('تم مسح الطلب')}catch(e){toast(e.message);b.disabled=false}}}).observe(dlg,{childList:true});
 })();
 </script>
 </body>
