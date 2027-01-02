@@ -11,24 +11,18 @@ const findPromo=(d,code)=>(d.promos||[]).find(p=>p.on&&p.code===String(code||'')
 function staff(d,h){const m=/^u ([^:]+):(.+)$/.exec(h||'');if(!m)return false;try{const u=(d.users||[]).find(x=>x.on&&x.u===decodeURIComponent(m[1]));if(!u)return false;const salt=u.h.split(':')[0];return mkHash(decodeURIComponent(m[2]),salt)===u.h}catch{return false}}
 async function bin(data){const r=await fetch('https://api.jsonbin.io/v3/b/'+process.env.JSONBIN_BIN_ID+(data?'':'/latest'),{method:data?'PUT':'GET',headers:{'X-Master-Key':process.env.JSONBIN_MASTER_KEY,'Content-Type':'application/json'},body:data&&JSON.stringify(data)});
  if(!r.ok)throw Error('Database error '+r.status);return data||(await r.json()).record}
-// ===== الإشعارات: Make (تليجرام) + Pushover =====
+// ===== الإشعارات: Make (تليجرام) =====
 const MAKE_WEBHOOK=process.env.MAKE_WEBHOOK||'https://hook.eu1.make.com/xofs98r4pwh9keep2tt27pm3csgv9kbm';
 const SHIPPING_WEBHOOK=process.env.SHIPPING_WEBHOOK||'https://hook.eu1.make.com/iwari7krqjc4w67sej7sk6pn27fr9dp3';
-const PO_TOKEN=process.env.PUSHOVER_TOKEN||'abdz178d3h7m9f5hu4fziinkh6x831',PO_USER=process.env.PUSHOVER_USER||'upxtn4zbvs28qawykezh1fycb1qfzy';
 const MSG_T={
- new:["Thank you for shopping with LÉVIO! We've successfully received your order, and it's currently being reviewed. We'll update you once your order is confirmed.","Thank you for choosing LÉVIO!"],
- confirmed:["Great news! Your order with LÉVIO has been confirmed and is now being prepared. We'll keep you updated on its shipping status.","Thank you for shopping with LÉVIO!"],
- shipped:["Your LÉVIO order has been shipped and is now on its way to you! Please stay available to receive your package.","Thank you for choosing LÉVIO. We hope you love your new items!"],
- cancelled:["We'd like to inform you that your LÉVIO order has been cancelled. If you have any questions or need assistance, please feel free to contact us.","Thank you for your interest in LÉVIO!"],
- delivered:["Your LÉVIO order has been delivered. We hope you love your new items!","Thank you for shopping with LÉVIO!"]};
+ new:["Thank you for shopping with VÉRANO! We've successfully received your order, and it's currently being reviewed. We'll update you once your order is confirmed.","Thank you for choosing VÉRANO!"],
+ confirmed:["Great news! Your order with VÉRANO has been confirmed and is now being prepared. We'll keep you updated on its shipping status.","Thank you for shopping with VÉRANO!"],
+ shipped:["Your VÉRANO order has been shipped and is now on its way to you! Please stay available to receive your package.","Thank you for choosing VÉRANO. We hope you love your new items!"],
+ cancelled:["We'd like to inform you that your VÉRANO order has been cancelled. If you have any questions or need assistance, please feel free to contact us.","Thank you for your interest in VÉRANO!"],
+ delivered:["Your VÉRANO order has been delivered. We hope you love your new items!","Thank you for shopping with VÉRANO!"]};
 const msgFor=(o,st)=>MSG_T[st]?`Hi ${o.name||'there'},\n\n${MSG_T[st][0]}\n\n${MSG_T[st][1]}`:'';
 async function post(url,body,type='application/json'){try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':type},body,signal:AbortSignal.timeout(6000)});if(!r.ok)console.warn('notify HTTP',r.status);return r.ok}catch(e){console.warn('notify failed',e.message);return false}}
-function telegram(o,st){return post(MAKE_WEBHOOK,JSON.stringify({brand:'LÉVIO',order_id:o.id,customer_name:o.name,customer_name_ar:o.name,phone:o.phone,governorate:'',address:o.address||'',notes:o.notes||'',products:(o.items||[]).map(i=>({name:i.name,quantity:i.q,price:i.total/i.q,size:i.size})),total_price:o.total,status:st,status_label:{new:'New order',confirmed:'Confirmed',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'}[st],customer_message:msgFor(o,st),payment_method:o.pay,currency:'EGP'}))}
-function pushover(o){let n=String(o.phone||'').replace(/\D/g,'');if(/^01[0125]\d{8}$/.test(n))n='2'+n;
- const message=`🔔 NEW ORDER RECEIVED!\nYou have received a new order at LÉVIO.\n\n📦 Order ID: #${o.id}\n👤 Customer: ${o.name}\n📞 Phone: ${o.phone}\n🛒 Order Total: ${o.total} EGP\n💳 Payment Method: ${o.pay}\n\nPlease review the order details and contact the customer to confirm the order.`;
- const p={token:PO_TOKEN,user:PO_USER,title:'🛒 New LÉVIO Order #'+o.id,message:message.slice(0,1000),priority:'1',sound:'cashregister'};
- if(n){let wa='https://wa.me/'+n+'?text='+encodeURIComponent(msgFor(o,'new'));p.url=wa.length>500?'https://wa.me/'+n:wa;p.url_title='Open WhatsApp Customer'}
- return post('https://api.pushover.net/1/messages.json',new URLSearchParams(p).toString(),'application/x-www-form-urlencoded')}
+function telegram(o,st){return post(MAKE_WEBHOOK,JSON.stringify({brand:'VÉRANO',order_id:o.id,customer_name:o.name,customer_name_ar:o.name,phone:o.phone,governorate:'',address:o.address||'',notes:o.notes||'',products:(o.items||[]).map(i=>({name:i.name,quantity:i.q,price:i.total/i.q,size:i.size})),total_price:o.total,status:st,status_label:{new:'New order',confirmed:'Confirmed',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'}[st],customer_message:msgFor(o,st),payment_method:o.pay,currency:'EGP'}))}
 async function run(req){
  const b=req.body||{},pw=process.env.ADMIN_PASSWORD,owner=!!pw&&c.timingSafeEqual(hash(req.headers.authorization),hash(pw));
  if(req.method==='GET'&&!req.headers.authorization)return pub(await bin());
@@ -50,7 +44,7 @@ async function run(req){
   const ship=sub>=s.freeOver?0:s.shipping;
   const off=code?Math.min(sub,Math.round(code.type==='percent'?sub*code.value/100:code.value)):0;
   d.orders.push(fresh=clean({id:String(o.id),name:o.name,phone:o.phone,email:o.email,address:o.address,pay,shot:pay==='Cash on Delivery'?'':shot,notes:o.notes,items,promo:code?.code||'',discount:off,shipping:ship,total:sub-off+ship,status:'Pending',date:new Date().toISOString()}))}
- if(isPublic){await bin(d);await Promise.all([telegram(fresh,'new'),pushover(fresh)]);return{ok:1}}
+ if(isPublic){await bin(d);await telegram(fresh,'new');return{ok:1}}
  if(b.action==='save'){const p=clean(b.product),n=d.products.findIndex(x=>x.id===p.id);
   if(n>-1&&d.products[n].stock!==b.oldStock)throw Error('Stock changed while you were editing. Reopen the product.');
   n>-1?d.products[n]=p:d.products.push(p)}
@@ -74,6 +68,6 @@ async function run(req){
   if(b.action==='userSave'){if(!u||u.includes(':')||(!old&&String(b.p||'').length<8)||(b.p&&String(b.p).length<8))throw Error('Password must be at least 8 characters');d.users.push({u,h:b.p?mkHash(b.p):old.h,on:!!b.on})}}
  const out=strip(await bin(d),owner);
  if(moved&&moved.status!=='Processing'&&moved.status!=='Pending')await telegram(moved,moved.status.toLowerCase());
- if(courier)out.notified=await post(SHIPPING_WEBHOOK,JSON.stringify({brand:'LÉVIO',event_type:'courier_assigned',order_id:courier.id,customer_name:courier.name,customer_phone:courier.phone,courier_name:courier.courier_name,courier_phone:courier.courier_phone,order_total:courier.total,currency:'EGP'}));
+ if(courier)out.notified=await post(SHIPPING_WEBHOOK,JSON.stringify({brand:'VÉRANO',event_type:'courier_assigned',order_id:courier.id,customer_name:courier.name,customer_phone:courier.phone,courier_name:courier.courier_name,courier_phone:courier.courier_phone,order_total:courier.total,currency:'EGP'}));
  return out}
 module.exports=(req,res)=>{const job=queue.then(()=>run(req));queue=job.catch(()=>{});return job.then(x=>res.status(200).json(x),e=>res.status(400).json({error:e.message}))};
